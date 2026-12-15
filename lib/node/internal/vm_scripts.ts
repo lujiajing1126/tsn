@@ -4,6 +4,8 @@
 // (imported from here as "tsn:vm-scripts") that registers it under its exact text before the program runs.
 import { ecmaGlobals } from "./globals.ts";
 
+declare function __tsn2_unsupported(what: string): never;
+
 export const scripts = new Map<string, (context: object) => unknown>();
 
 export function register(code: string, run: (context: object) => unknown): void {
@@ -41,22 +43,27 @@ const notNames = new Set([
 const identifier = /^\s*([\p{ID_Start}$_][\p{ID_Continue}$\u200C\u200D]*)\s*;?\s*$/u;
 
 // The script of code when its text is no more than `this` or one identifier (white space and a `;` around it), which
-// needs no compiler: `this` is the context; a name reads as a free name of a compiled script does (src/hir_vm.rs) — the
-// context's property (own or inherited), else `globalThis` is the context and a built-in (or `eval`: a read, not a direct
-// eval) is the program's (Intl, Atomics, WebAssembly: when the program has them, internal/globals.ts ecmaGlobals), else a
-// ReferenceError. jsdom reads each global of a new window so: vm.runInContext(globalName, window). undefined otherwise.
-export function simple(code: string): ((context: object) => unknown) | undefined {
+// needs no compiler: `this` is the context; `undefined` is undefined (V8 reads the global's own, whatever the context
+// object has); another name reads as a free name of a compiled script does (src/hir_vm.rs) — the context's property (own
+// or inherited), else `globalThis` is the context and a built-in (or `eval`: a read, not a direct eval) is the program's
+// (Intl, Atomics, WebAssembly: when the program has them, internal/globals.ts ecmaGlobals), else a ReferenceError. jsdom
+// reads each global of a new window so: vm.runInContext(globalName, window). undefined for any other code.
+// A name that the program's own global object does not have (runInThisContext) is ERR_TSN_UNSUPPORTED, not a
+// ReferenceError: tsn puts a global there (URL, fetch, Buffer, Intl, …) only when the program names it.
+export function simple(code: string): ((context: object, own: boolean) => unknown) | undefined {
   const m = identifier.exec(code);
   if (m === null) return undefined;
   const name = m[1];
   if (name === "this") return (context) => context;
+  if (name === "undefined") return () => undefined;
   if (notNames.has(name)) return undefined;
-  return (context) => {
+  return (context, own) => {
     if (name in context) return (context as any)[name];
     if (name === "globalThis") return context;
     const b = builtins();
     if (b.has(name)) return b.get(name);
     for (const g of ecmaGlobals) if (g.name === name) return g.value;
+    if (own) __tsn2_unsupported(`vm: ${name} in code known only at run time, run in this context (tsn has a global only when the program names it)`);
     throw new ReferenceError(`${name} is not defined`);
   };
 }

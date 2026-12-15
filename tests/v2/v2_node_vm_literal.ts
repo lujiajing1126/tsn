@@ -82,6 +82,8 @@ show(() => vm.runInNewContext("p", { p: 1 }, { contextName: 2 } as any));
 // code known only at run time: `this` or one identifier runs (jsdom: vm.runInContext(globalName, window))
 const label = (r: unknown) => (r === g ? "the context" : typeof r === "function" ? `function ${(r as Function).name}` : r);
 const dynamic = ["this", "Object", " Math ;\n", "custom", "globalThis", "undefined", "NaN", "eval", "nope", "process", "let", "await", "ün"];
+const shadowing: any = vm.createContext({ undefined: 5, NaN: "not NaN" });
+for (const code of ["undefined", "NaN"]) show(() => vm.runInContext(code, shadowing));
 for (const code of dynamic) show(() => label(vm.runInContext(code, g)));
 for (const name of ["Object", "Array", "JSON", "Promise", "parseInt", "Symbol", "WeakRef", "SharedArrayBuffer", "globalThis", "eval"]) {
   const code = [name][0];

@@ -172,7 +172,7 @@ function validateRunOptions(options: unknown): void {
 }
 
 export class Script {
-  #run: (context: object) => unknown;
+  #run: (context: object, own: boolean) => unknown;   // own: the context is the program's global object
   constructor(code: unknown, options: unknown = {}) {
     const text = `${code}`;
     let o: any = options;
@@ -191,12 +191,12 @@ export class Script {
   }
   runInThisContext(options?: unknown): unknown {
     validateRunOptions(options);
-    return this.#run(globalThis);
+    return this.#run(globalThis, true);
   }
   runInContext(contextifiedObject: unknown, options?: unknown): unknown {
     validateContext(contextifiedObject);
     validateRunOptions(options);
-    return this.#run(contextifiedObject as object);
+    return this.#run(contextifiedObject as object, false);
   }
   runInNewContext(contextObject?: unknown, options?: unknown): unknown {
     const context = createContext(contextObject, contextOptions(options));
