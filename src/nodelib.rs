@@ -742,6 +742,11 @@ impl Lib {
 
     /// The implementation module of the built-in module `spec` names; Err(message) when there is none.
     pub fn module(&self, spec: &str) -> Option<Result<P<SourceFile>, String>> {
+        if spec == crate::vmscripts::SPEC {
+            // the registry of node:vm's compiled scripts, imported by the module src/vmscripts.rs generates
+            let m = crate::vmscripts::REGISTRY;
+            return Some(self.files.get(m).copied().ok_or_else(|| format!("v2: the built-in module {m} is missing")));
+        }
         let b = builtin_name(spec)?;
         Some(self.files.get(b).copied().ok_or_else(|| format!("v2: built-in module \"{spec}\" not supported yet")))
     }
