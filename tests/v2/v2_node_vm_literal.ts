@@ -78,3 +78,18 @@ show(() => vm.runInContext("a", sandbox, { timeout: 0 }));
 show(() => vm.runInContext("a", sandbox, { displayErrors: "yes" } as any));
 show(() => script.runInContext({}));
 show(() => vm.runInNewContext("p", { p: 1 }, { contextName: 2 } as any));
+
+// code known only at run time: `this` or one identifier runs (jsdom: vm.runInContext(globalName, window))
+const label = (r: unknown) => (r === g ? "the context" : typeof r === "function" ? `function ${(r as Function).name}` : r);
+const dynamic = ["this", "Object", " Math ;\n", "custom", "globalThis", "undefined", "NaN", "eval", "nope", "process", "let", "await", "ün"];
+for (const code of dynamic) show(() => label(vm.runInContext(code, g)));
+for (const name of ["Object", "Array", "JSON", "Promise", "parseInt", "Symbol", "WeakRef", "SharedArrayBuffer", "globalThis", "eval"]) {
+  const code = [name][0];
+  console.log(name, vm.runInContext(code, g) === g[name]);
+}
+const inherited: any = vm.createContext(Object.create({ fromProto: "proto" }));
+inherited.own = 1;
+for (const code of ["own", "fromProto", "Math", "process", "this"]) show(() => label(vm.runInContext(code, inherited)));
+const dynScript = new vm.Script(["count"][0]);
+console.log(dynScript.runInContext(c1), dynScript.runInNewContext({ count: 9 }), vm.runInThisContext(["shared"][0]));
+show(() => vm.runInThisContext(["process"][0]) === process);

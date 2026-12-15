@@ -2,7 +2,8 @@
 //! hands to node:vm is often a string literal: `vm.runInContext("…", ctx)`, `new vm.Script("…")`. Each such text is
 //! compiled with the program, as the body of a function of the context's global object, in a generated module that
 //! registers it under its exact text (lib/node/internal/vm_scripts.ts) and runs before the program. node:vm finds a script
-//! by its text at run time; any other text stays a run-time refusal (ERR_TSN_UNSUPPORTED).
+//! by its text at run time. Of any other text, only `this` or one identifier runs (lib/node/internal/vm_scripts.ts
+//! `simple`: the free-name lookup of hir_vm.rs at run time); the rest stays a run-time refusal (ERR_TSN_UNSUPPORTED).
 //!
 //! The literals are collected by name (a call or `new` of runInContext / runInNewContext / runInThisContext / Script /
 //! createScript with a string literal first argument): a text compiled for a call that is not node:vm's only costs its
@@ -36,7 +37,7 @@ const CALLEES: &[&str] =&["runInContext", "runInNewContext", "runInThisContext",
 
 /// The ECMAScript globals of a new V8 context that tsn has (lib/node/vm.ts installs them on a DONT_CONTEXTIFY global):
 /// a script's free name that the context object does not have reads the program's built-in of that name (hir_vm.rs).
-/// Sorted.
+/// Sorted. lib/node/internal/vm_scripts.ts has the same names for code known only at run time.
 pub const BUILTINS: &[&str] = &[
     "AggregateError", "Array", "ArrayBuffer", "BigInt", "BigInt64Array", "BigUint64Array", "Boolean", "DataView", "Date", "Error",
     "EvalError", "FinalizationRegistry", "Float32Array", "Float64Array", "Function", "Infinity", "Int16Array", "Int32Array",

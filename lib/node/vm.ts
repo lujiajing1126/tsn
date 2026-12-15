@@ -3,11 +3,11 @@
 // it makes a new global object that carries the ECMAScript built-ins. tsn has a single realm, so these are the program's
 // own built-ins (`ctx.Array === Array`, where Node creates a second realm). Code runs when the compiler saw its text: a
 // string literal given to runInContext / runInNewContext / runInThisContext / new Script / createScript is compiled with
-// the program (src/vmscripts.rs) and found here by its text. Any other code throws ERR_TSN_UNSUPPORTED, as
-// compileFunction and measureMemory do.
+// the program (src/vmscripts.rs) and found here by its text. Code that is only `this` or one identifier runs whatever its
+// text (internal/vm_scripts.ts simple). Any other code throws ERR_TSN_UNSUPPORTED, as compileFunction and measureMemory do.
 import { codedTypeError, describeReceived, invalidArgInstance, invalidArgType, invalidArgValue, outOfRange } from "./internal/errors.ts";
 import { validateBoolean, validateObject, validateString } from "./internal/validators.ts";
-import { scripts } from "./internal/vm_scripts.ts";
+import { scripts, simple } from "./internal/vm_scripts.ts";
 
 declare function __tsn2_unsupported(what: string): never;
 
@@ -185,7 +185,7 @@ export class Script {
       throw invalidArgInstance("options.cachedData", "Buffer, TypedArray, or DataView", o.cachedData);
     }
     validateBoolean(o.produceCachedData === undefined ? false : o.produceCachedData, "options.produceCachedData");
-    const run = scripts.get(text);
+    const run = scripts.get(text) ?? simple(text);
     if (run === undefined) __tsn2_unsupported("vm: code the program did not give as a string literal tsn could compile (run-time JavaScript compilation)");
     this.#run = run;
   }
