@@ -55,6 +55,7 @@ console.log(vm.isContext(g), g.globalThis === g, typeof g.Array, typeof g.Uint8A
 console.log(Object.getOwnPropertyDescriptor(g, "Array")!.enumerable, Object.getOwnPropertyDescriptor(g, "NaN")!.writable);
 console.log(vm.runInContext("void globalThis.Temporal; void Date.prototype.toTemporalInstant", g));
 console.log(vm.runInContext("typeof Array.isArray + ' ' + (globalThis === this)", g));
+console.log(vm.runInContext("typeof SharedArrayBuffer + ' ' + new SharedArrayBuffer(4).byteLength", g), typeof g.SharedArrayBuffer);
 g.custom = 3;
 console.log(vm.runInContext("custom * 2", g));
 console.log(vm.createContext(vm.constants.DONT_CONTEXTIFY) !== g);

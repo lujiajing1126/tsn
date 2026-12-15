@@ -49,8 +49,9 @@ function define(g: object, name: string, value: unknown, fixed: boolean): void {
 }
 
 // The global object of a new context (vm.constants.DONT_CONTEXTIFY): the ECMAScript globals V8 installs, as the same
-// non-enumerable properties, holding this realm's built-ins. (Not there: the ones tsn does not have — Atomics,
-// SharedArrayBuffer, Float16Array, WebAssembly, Temporal, the disposable stacks — and Intl and console.)
+// non-enumerable properties, holding this realm's built-ins. (Not there: the ones tsn does not have — Float16Array,
+// Temporal, the disposable stacks — and Intl, Atomics, WebAssembly, whose modules a program loads only when it uses them,
+// and console.)
 function newGlobal(): object {
   const g = {};
   define(g, "Object", Object, false);
@@ -111,6 +112,7 @@ function newGlobal(): object {
   define(g, "eval", (globalThis as any).eval, false);
   define(g, "isFinite", isFinite, false);
   define(g, "isNaN", isNaN, false);
+  define(g, "SharedArrayBuffer", SharedArrayBuffer, false);
   return g;
 }
 
