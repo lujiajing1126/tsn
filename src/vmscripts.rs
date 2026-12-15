@@ -24,9 +24,7 @@ use tsrs_ast::{Kind, Node, NodeFlags, SourceFile};
 use tsrs_core::P;
 
 /// The specifier the generated module imports the registry by (nodelib.rs maps it to lib/node/internal/vm_scripts.ts).
-pub const SPEC: &str = "tsn:vm-scripts";
-/// The registry's module (a key of nodelib::Lib::files).
-pub const REGISTRY: &str = "internal/vm_scripts";
+use crate::nodelib::VM_SCRIPTS_SPEC as SPEC;
 /// The name of the generated module's file, in the project's directory (no such file exists there: decorators.rs's way).
 pub const FILE_NAME: &str = ".tsn-vm-scripts.mjs";
 
